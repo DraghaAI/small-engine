@@ -1,0 +1,5 @@
+[env]
+# Several ported modules manipulate process-wide environment variables (DeepInfer
+# reads DEEPINFER_* at call time) and simulate collectives with in-process
+# barriers. Running unit tests single-threaded keeps these tests deterministic.
+RUST_TEST_THREADS = "1"

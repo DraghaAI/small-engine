@@ -1,0 +1,44 @@
+﻿# Copyright 2026 Greg Sidebottom. Licensed under Apache-2.0.
+# Source: https://github.com/gsidebottom/logic/tree/master/matmul/fastmm/schemes
+# Scheme data only; upstream comments/attribution preserved below.
+# L: blocks of A -> left factors: direct sums of DPS's accurate <3x3x6:40> (3x3x6_40_DPS-accurate, PLinOpt data), our convention vec(C) = P((L vecA) o (R vecB)), blocks row-major
+o0:=i0-i2+i4-i5-i6+i7;
+o1:=i0+i2+i4-i5-i6-i7;
+o2:=i0+i2+i4+i5+i6-i7;
+o3:=i0-i2+i4+i5+i6+i7;
+o4:=-i0-i2+i4-i5+i6+i7;
+o5:=-i0-i2+i4+i5-i6+i7;
+o6:=-i0+i2+i4-i5+i6-i7;
+o7:=-i0+i2+i4+i5-i6-i7;
+o8:=-i0+i2+i4-i5-i6+i7;
+o9:=-i0-i2+i4+i5+i6-i7;
+o10:=i0+i2-i4+i5+i6+i7;
+o11:=-i0+i2+i4+i5+i6+i7;
+o12:=i0+i2+i4+i5-i6+i7;
+o13:=i0+i2+i4-i5+i6+i7;
+o14:=-i0+i2-i4-i5+i6+i7;
+o15:=-i0+i2-i4+i5-i6+i7;
+o16:=i0+i2-i6-i8;
+o17:=-i0-i2-i6-i8;
+o18:=i0-i2+i6-i8;
+o19:=i0-i2-i6+i8;
+o20:=i0+i1-i6-i7;
+o21:=i0-i1+i6-i7;
+o22:=i0+i1+i6+i7;
+o23:=-i0+i1+i6-i7;
+o24:=-i3-i4-i6-i7;
+o25:=-i3+i4-i6+i7;
+o26:=-i3+i4+i6-i7;
+o27:=-i3-i4+i6+i7;
+o28:=-i4+i5-i7+i8;
+o29:=-i4-i5-i7-i8;
+o30:=-i4-i5+i7+i8;
+o31:=i4-i5-i7+i8;
+o32:=i1+i2+i4+i5;
+o33:=-i1+i2+i4-i5;
+o34:=i1-i2+i4-i5;
+o35:=-i1-i2+i4+i5;
+o36:=-i0+i2+i3-i5;
+o37:=-i0-i2-i3-i5;
+o38:=i0-i2+i3-i5;
+o39:=-i0-i2+i3+i5;

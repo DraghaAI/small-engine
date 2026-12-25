@@ -1,0 +1,56 @@
+# Multi-stage Blackwell SM120a build for Dragha Small Engine (Qwen4-35B-A3B)
+# Builds all 7 SM120a CUDA shims (including CUTLASS FP8 grouped GEMM) + stripped Rust binary.
+
+FROM nvidia/cuda:13.5.1-cudnn-devel-ubuntu22.04 AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+    build-essential curl ca-certificates pkg-config python3 python3-pip binutils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Rust stable
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain stable
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+# Fetch FlashInfer + CUTLASS headers only (--no-deps, zero PyTorch required)
+RUN pip3 install --no-cache-dir --no-deps flashinfer-python==0.7.6.post1
+
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY .cargo ./.cargo
+COPY src ./src
+COPY csrc ./csrc
+COPY examples ./examples
+COPY benches ./benches
+COPY tests ./tests
+COPY scripts ./scripts
+COPY multi_gpu ./multi_gpu
+
+# Build SM120a-only CUDA shims
+RUN FI_DATA="$(python3 -c 'import importlib.util, pathlib; spec=importlib.util.find_spec("flashinfer"); print(pathlib.Path(spec.submodule_search_locations[0]) / "data")')" && \
+    DRAGHAENGINE_CUDA_ARCHS=120a \
+    DRAGHAENGINE_INCLUDE_PTX=0 \
+    DRAGHAENGINE_GDN_TILE_FLAGS=1 \
+    DRAGHAENGINE_CUDA_SHIM_DIR=/opt/dragha/lib \
+    DRAGHAENGINE_CUTLASS_INC="${FI_DATA}/cutlass/include" \
+    DRAGHAENGINE_FLASHINFER_INC="${FI_DATA}/include" \
+    bash scripts/build_cuda_shims.sh
+
+# Build release Rust serving binary
+RUN cargo build --release --features cuda --example genai_perf_server && \
+    mkdir -p /opt/dragha/bin && \
+    cp target/release/examples/genai_perf_server /opt/dragha/bin/dragha-small-engine && \
+    strip --strip-all /opt/dragha/bin/dragha-small-engine && \
+    strip --strip-unneeded /opt/dragha/lib/*.so
+
+# Minimal runtime image (no compiler, no source files, zero PyTorch)
+FROM nvidia/cuda:13.5.1-cudnn-runtime-ubuntu22.04
+
+COPY --from=builder /opt/dragha /opt/dragha
+ENV DRAGHAENGINE_CUDA_SHIM_DIR=/opt/dragha/lib
+ENV LD_LIBRARY_PATH=/opt/dragha/lib:${LD_LIBRARY_PATH}
+ENV DRAGHAENGINE_PROFILE=perf
+
+EXPOSE 8000
+ENTRYPOINT ["/opt/dragha/bin/dragha-small-engine"]

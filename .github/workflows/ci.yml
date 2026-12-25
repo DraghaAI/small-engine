@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-cpu-tests:
+    name: Rust CPU Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check build (default & multi-gpu features)
+        run: |
+          cargo check --lib --tests --examples
+          cargo check --features multi-gpu --lib
+
+      - name: Run library unit tests
+        run: cargo test --lib -- --test-threads=1
+
+      - name: Run genai_perf_server tests
+        run: cargo test --example genai_perf_server -- --test-threads=1
+
+      - name: Run integration & E2E tests
+        run: >
+          cargo test
+          --test qwen4_golden_parity
+          --test qwen4_engine_coverage
+          --test e2e_tier1
+          --test e2e_tier2
+          --test e2e_tier3
+          --test e2e_tier4
+          --test engine_serving_e2e
+          -- --test-threads=1
+
+      - name: Run multi_gpu crate tests
+        run: cargo test --manifest-path multi_gpu/Cargo.toml

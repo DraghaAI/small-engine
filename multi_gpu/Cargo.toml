@@ -1,0 +1,24 @@
+[package]
+name = "dragha-engine-multi-gpu"
+version = "0.1.0"
+edition = "2021"
+authors = ["Dragha <releases@dragha.ai>"]
+license-file = "../LICENSE"
+description = "Standalone multi-GPU (SM_120-first) model-splitting planner, topology probe, comm execution and simulator for DraghaEngine. Does not modify the engine crate."
+
+[lib]
+name = "dragha_engine_multi_gpu"
+path = "src/lib.rs"
+
+[features]
+default = []
+# Probe real NVIDIA devices via the same driver/runtime libraries the engine
+# loads (libcudart / libcuda). The planner, simulator and tests run without it.
+cuda = []
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

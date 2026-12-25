@@ -1,0 +1,31 @@
+# Rust build artifacts
+/target
+
+# Generated benchmark outputs
+/reports
+
+# Python caches
+**/__pycache__/
+*.pyc
+
+# CUDA shim build output
+/build
+*.cubin
+
+# Remote sync bundles
+deepinfer_rust_remote.zip
+
+# Local environment overrides
+.env
+
+# Build artifacts / large bundles
+/multi_gpu/target
+/Qwen4-35B-Engine-portable.zip
+/reports/*.tar.gz
+/reports/*.log
+/reports/**/*.log
+/reports/strata_bench/**/l4_*
+
+.vscode/
+
+# Local VM keys

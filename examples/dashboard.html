@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DraghaEngine Engine Dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#f3f4f9; --panel:#ffffff; --panel2:#f7f8fc; --side:#ffffff; --border:#e7e9f2; --border2:#d9dcea;
+    --text:#111428; --muted:#5b6178; --faint:#9aa0b8;
+    --accent:#6d5efc; --accent-soft:#efedff; --teal:#14b8a6; --teal-soft:#e3f8f5;
+    --amber:#f59e0b; --amber-soft:#fef4e2; --sky:#0ea5e9; --sky-soft:#e2f4fd; --rose:#f43f5e; --rose-soft:#fee7eb;
+    --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    --grid:#eef0f6; --axis:#9aa0b8; --hover-line:#cfd3e3;
+    --shadow:0 1px 2px rgba(17,20,40,.04),0 6px 20px -8px rgba(17,20,40,.08);
+    --radius:18px; --radius-sm:12px;
+    color-scheme:light;
+  }
+  [data-theme="dark"]{
+    --bg:#0b0d16; --panel:#141827; --panel2:#1a1f31; --side:#10131f; --border:#232a3f; --border2:#2e3650;
+    --text:#eef0fa; --muted:#a3a9c2; --faint:#6b728f;
+    --accent:#8b7fff; --accent-soft:rgba(139,127,255,.14); --teal:#2dd4bf; --teal-soft:rgba(45,212,191,.12);
+    --amber:#fbbf24; --amber-soft:rgba(251,191,36,.12); --sky:#38bdf8; --sky-soft:rgba(56,189,248,.12); --rose:#fb7185; --rose-soft:rgba(251,113,133,.12);
+    --grid:#1f2538; --axis:#6b728f; --hover-line:#3a4360;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -10px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 "Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s}
+  a{color:var(--accent);text-decoration:none}
+  .mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+  .num{font-variant-numeric:tabular-nums}
+  svg.ic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- shell ---------- */
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+  aside.side{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:22px 16px}
+  .brand{display:flex;align-items:center;gap:11px;padding:0 8px 22px}
+  .mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#8b7fff 0%,#6d5efc 45%,#14b8a6 100%);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 16px -6px rgba(109,94,252,.7)}
+  .mark svg{width:20px;height:20px}
+  .brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.01em}
+  .brand small{display:block;font-size:11.5px;color:var(--faint);font-weight:500}
+  .navlbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:700;padding:6px 12px 8px}
+  nav.menu{display:flex;flex-direction:column;gap:2px}
+  nav.menu a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:11px;color:var(--muted);font-weight:550;font-size:13.5px;transition:background .15s,color .15s}
+  nav.menu a:hover{background:var(--panel2);color:var(--text)}
+  nav.menu a.active{background:var(--accent-soft);color:var(--accent)}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+  .engine-card{border-radius:16px;padding:14px;background:linear-gradient(150deg,#6d5efc,#4f3fe0 60%,#3b2fc0);color:#fff;position:relative;overflow:hidden}
+  .engine-card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .engine-card .ek{font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:.1em;font-weight:650}
+  .engine-card .ev{font-size:20px;font-weight:750;margin-top:2px}
+  .engine-card .ed{font-size:12px;opacity:.85;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .theme-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:11px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);font-weight:600;font-size:13px;cursor:pointer}
+  .theme-btn:hover{color:var(--text)}
+  .switch{width:34px;height:20px;border-radius:999px;background:var(--border2);position:relative;transition:background .2s;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  [data-theme="dark"] .theme-btn .switch{background:var(--accent)}
+  [data-theme="dark"] .theme-btn .switch::after{transform:translateX(14px)}
+
+  main{min-width:0;padding:22px 28px 40px}
+  .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:22px}
+  .title h2{margin:0;font-size:24px;font-weight:750;letter-spacing:-.02em}
+  .title .sub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:560px}
+  .spacer{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--panel);font-size:12.5px;font-weight:650;box-shadow:var(--shadow)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);position:relative}
+  .pill.ok .dot{background:var(--ok)} .pill.loading .dot{background:var(--warn)} .pill.down .dot{background:var(--err)}
+  .pill.ok .dot::after,.pill.loading .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:ping 1.8s ease-out infinite}
+  .pill.ok{color:var(--ok)} .pill.loading{color:var(--warn)} .pill.down{color:var(--err)}
+  .pill span:last-child{color:var(--text)}
+  @keyframes ping{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.6);opacity:0}}
+  .chip{color:var(--muted);font-size:12.5px;border:1px solid var(--border);background:var(--panel);padding:7px 12px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap}
+  .chip b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+
+  /* toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:20px;box-shadow:var(--shadow)}
+  .search{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:0 12px;color:var(--faint);flex:1 1 300px;max-width:460px}
+  .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .search input{flex:1;border:0;background:transparent;color:var(--text);padding:9px 0;font-size:13px;outline:none;min-width:0}
+  .search label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  select,.field input{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit}
+  select:focus,.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .seg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12.5px;color:var(--muted);font-weight:600}
+  .toggle input{position:absolute;opacity:0;width:0;height:0}
+  .toggle input:checked + .switch{background:var(--accent)}
+  .toggle input:checked + .switch::after{transform:translateX(14px)}
+  .toggle input:focus-visible + .switch{box-shadow:0 0 0 3px var(--accent-soft)}
+  button{font-family:inherit;background:var(--accent);color:#fff;border:0;border-radius:11px;padding:9px 16px;font-weight:650;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:0 6px 14px -8px var(--accent)}
+  button:hover{filter:brightness(1.07)}
+  button:disabled{opacity:.55;cursor:wait}
+  button.ghost{background:var(--panel2);color:var(--muted);border:1px solid var(--border);box-shadow:none}
+  button.ghost:hover{color:var(--text);border-color:var(--border2)}
+  .errbar{display:none;align-items:center;gap:10px;background:var(--rose-soft);border:1px solid color-mix(in srgb,var(--rose) 35%,transparent);color:var(--rose);border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:18px;font-size:13px;font-weight:550}
+  .errbar.show{display:flex}
+
+  /* ---------- sections ---------- */
+  section.block{scroll-margin-top:20px}
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin:6px 2px 12px}
+  .sec-h h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .sec-h span{color:var(--faint);font-size:12.5px}
+
+  /* hero KPI cards */
+  .hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .hcard{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px 18px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden}
+  .hcard .hk{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;font-weight:600}
+  .hcard .hv{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:10px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hcard .hv small{font-size:13px;font-weight:600;color:var(--faint);margin-left:4px;letter-spacing:0}
+  .hcard .hd{font-size:12px;color:var(--faint);margin-top:4px}
+  .hcard canvas.spark{width:100%;height:46px;display:block;margin-top:8px}
+  .hcard.feature{background:linear-gradient(140deg,#7b6dff 0%,#6d5efc 40%,#4c3de0 100%);border-color:transparent;color:#fff;box-shadow:0 14px 30px -14px rgba(109,94,252,.8)}
+  .hcard.feature::before{content:"";position:absolute;right:-50px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%)}
+  .hcard.feature .hk,.hcard.feature .hd,.hcard.feature .hv small{color:rgba(255,255,255,.82)}
+  .hcard.feature .icon{background:rgba(255,255,255,.18);color:#fff}
+  .icon{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .icon.violet{background:var(--accent-soft);color:var(--accent)} .icon.teal{background:var(--teal-soft);color:var(--teal)}
+  .icon.amber{background:var(--amber-soft);color:var(--amber)} .icon.sky{background:var(--sky-soft);color:var(--sky)} .icon.rose{background:var(--rose-soft);color:var(--rose)}
+
+  /* compact stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:26px}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;min-width:0}
+  .stat .sv{font-size:19px;font-weight:720;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .stat .sk{font-size:11.5px;color:var(--muted);font-weight:600}
+  .stat .sd{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat > div:last-child{min-width:0}
+
+  /* bento grid */
+  .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:26px}
+  .s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+  @media(max-width:1280px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.s4,.s5,.s7{grid-column:span 6}.s8{grid-column:span 12}}
+  @media(max-width:960px){
+    .app{grid-template-columns:1fr} aside.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px}
+    .brand{padding:0} .navlbl,.engine-card{display:none} nav.menu{flex-direction:row;flex-wrap:wrap} .side-foot{margin:0 0 0 auto}
+    main{padding:18px 16px 32px} .s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+  }
+  @media(max-width:560px){.hero{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
+  .card-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .card-h h4{margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+  .card-h p{margin:2px 0 0;font-size:12px;color:var(--faint);line-height:1.45}
+  canvas.chart{width:100%;height:230px;display:block;cursor:crosshair}
+  canvas.chart.short{height:170px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:12px;color:var(--muted);margin-top:12px}
+  .legend span{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--border);padding:3px 10px;border-radius:999px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%}
+  .legend b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+
+  /* host load */
+  .loadgrid{display:grid;grid-template-columns:1fr;gap:10px}
+  .loadcard{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:11px 13px;border-radius:var(--radius-sm);background:var(--panel2);border:1px solid var(--border)}
+  .loadcard .lk{font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .loadcard .lv{font-size:15px;font-weight:720;font-variant-numeric:tabular-nums;text-align:right}
+  .loadcard .ld{grid-column:1/-1;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .loadbar{grid-column:1/-1;height:7px;border-radius:999px;background:var(--grid);margin-top:6px;overflow:hidden}
+  .loadbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .5s ease}
+  .loadbar i.warn{background:linear-gradient(90deg,var(--amber),#f97316)} .loadbar i.err{background:linear-gradient(90deg,#f97316,var(--rose))}
+  .ld.none{color:var(--faint);font-size:12.5px;padding:18px 4px;text-align:center}
+
+  /* donuts */
+  .donutwrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  canvas.donut{width:156px;height:156px;flex:0 0 156px}
+  .dlegend{flex:1;min-width:160px;font-size:12.5px;display:flex;flex-direction:column;gap:6px}
+  .dlegend div{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:10px;background:var(--panel2)}
+  .dlegend i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .dlegend span{flex:1;color:var(--muted)}
+  .dlegend b{font-variant-numeric:tabular-nums;font-weight:650}
+  .dlegend em{font-style:normal;color:var(--faint);width:50px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* tooltip */
+  .tip{position:fixed;pointer-events:none;z-index:10;display:none;background:var(--panel);border:1px solid var(--border2);border-radius:12px;box-shadow:0 12px 32px rgba(17,20,40,.18);padding:9px 12px;font-size:12px;min-width:160px}
+  .tip .tt{color:var(--faint);font-size:11px;margin-bottom:5px;font-weight:600}
+  .tip .tr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:1px 0}
+  .tip .tr span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+  .tip i{display:inline-block;width:8px;height:8px;border-radius:50%}
+  .tip b{font-variant-numeric:tabular-nums}
+
+  /* config */
+  table.cfg{width:100%;border-collapse:collapse;font-size:13px}
+  table.cfg td{padding:8px 2px;border-bottom:1px dashed var(--border);color:var(--muted)}
+  table.cfg td:last-child{text-align:right;color:var(--text);font-variant-numeric:tabular-nums;font-weight:600;word-break:break-all}
+  table.cfg tr:last-child td{border-bottom:0}
+
+  /* playground */
+  .composer{border:1px solid var(--border);border-radius:14px;background:var(--panel2);padding:4px;transition:border-color .15s,box-shadow .15s}
+  .composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea.prompt{width:100%;min-height:76px;resize:vertical;background:transparent;border:0;color:var(--text);padding:10px 12px;font:14px/1.55 inherit;outline:none;display:block}
+  .pg-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 8px 6px 10px;border-top:1px solid var(--border)}
+  .field{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:600}
+  .field input{width:84px;padding:6px 9px;background:var(--panel)}
+  .output{margin-top:14px;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;min-height:110px;white-space:pre-wrap;word-break:break-word;font-size:13.5px;color:var(--text)}
+  .output .empty{color:var(--faint)}
+  .output.placeholder{color:var(--faint);font-family:ui-monospace,Consolas,monospace;font-size:12.5px;border-style:dashed}
+  .notice{display:flex;gap:10px;background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);color:var(--text);border-radius:12px;padding:11px 13px;font-size:12.5px;margin-bottom:12px}
+  .notice[hidden]{display:none}
+  .notice svg{color:var(--amber);margin-top:1px}
+  .notice code{font-family:ui-monospace,Consolas,monospace}
+  .pg-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pg-meta .tag{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-variant-numeric:tabular-nums;background:var(--panel2)}
+  .pg-meta .tag b{color:var(--accent);font-weight:650}
+  .cursor{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:-2px;border-radius:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  kbd{font-family:inherit;font-size:11px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--faint);background:var(--panel)}
+
+  /* recent table */
+  .tablewrap{overflow-x:auto;margin:0 -18px -18px;padding:0 18px 8px}
+  table.recent{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:760px}
+  table.recent th{text-align:left;color:var(--faint);text-transform:uppercase;letter-spacing:.07em;font-size:10.5px;font-weight:700;padding:10px 10px;background:var(--panel2);white-space:nowrap}
+  table.recent th:first-child{border-radius:10px 0 0 10px} table.recent th:last-child{border-radius:0 10px 10px 0}
+  table.recent td{padding:11px 10px;border-bottom:1px solid var(--border);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.recent tbody tr:hover td{background:var(--panel2)}
+  table.recent td.id{color:var(--text);font-family:ui-monospace,Consolas,monospace;font-size:11.5px;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+  table.recent tr:last-child td{border-bottom:0}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;padding:3px 10px;border-radius:999px}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .badge.ok{background:var(--teal-soft);color:var(--teal)} .badge.err{background:var(--rose-soft);color:var(--rose)} .badge.aborted{background:var(--amber-soft);color:var(--amber)}
+  .empty-state{color:var(--faint);text-align:center;padding:34px 10px;font-size:13px}
+  .empty-state svg{width:36px;height:36px;display:block;margin:0 auto 8px;opacity:.6}
+  footer{color:var(--faint);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;padding:0 2px}
+  footer code{font-family:ui-monospace,Consolas,monospace;color:var(--muted)}
+</style>
+<script>
+  // apply saved theme before paint to avoid a flash
+  (function(){ let t=null; try{ t=localStorage.getItem("dragha_engine-theme"); }catch(e){}
+    if(!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t); })();
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 4v16"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-act" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bolt"/></svg></div>
+      <div><h1>DraghaEngine</h1><small>Engine console</small></div>
+    </div>
+    <div class="navlbl">Monitor</div>
+    <nav class="menu" id="nav">
+      <a href="#overview" class="active"><svg class="ic"><use href="#i-grid"/></svg>Overview</a>
+      <a href="#performance"><svg class="ic"><use href="#i-chart"/></svg>Performance</a>
+      <a href="#resources"><svg class="ic"><use href="#i-cpu"/></svg>Resources</a>
+      <a href="#tokens"><svg class="ic"><use href="#i-pie"/></svg>Tokens</a>
+      <a href="#playground"><svg class="ic"><use href="#i-chat"/></svg>Playground</a>
+      <a href="#requests"><svg class="ic"><use href="#i-list"/></svg>Requests</a>
+    </nav>
+    <div class="side-foot">
+      <div class="engine-card">
+        <div class="ek">Uptime</div>
+        <div class="ev num" id="uptime">—</div>
+        <div class="ed" id="lastPoll">last poll —</div>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
+        <span style="display:inline-flex;align-items:center;gap:9px"><svg class="ic"><use href="#i-moon"/></svg>Dark mode</span><span class="switch"></span>
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="title">
+        <h2>Inference overview</h2>
+        <div class="sub" id="modelLine">Qwen4-35B-A3B-FP8 &middot; inference dashboard</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="pill loading" id="statusPill"><span class="dot"></span><span id="statusText">connecting…</span></span>
+    </header>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg class="ic"><use href="#i-link"/></svg>
+        <label for="baseUrl">Engine</label>
+        <input id="baseUrl" type="text" spellcheck="false" class="mono">
+      </div>
+      <div class="spacer"></div>
+      <div class="seg"><label for="pollSel">Poll</label>
+        <select id="pollSel"><option value="500">0.5 s</option><option value="1000" selected>1 s</option><option value="2000">2 s</option><option value="5000">5 s</option></select>
+      </div>
+      <label class="toggle"><input type="checkbox" id="autoRefresh" checked><span class="switch"></span>Live</label>
+      <button id="refreshNow" class="ghost" type="button"><svg class="ic"><use href="#i-refresh"/></svg>Refresh</button>
+    </div>
+
+    <div class="errbar" id="errbar"></div>
+
+    <!-- Overview -->
+    <section class="block" id="overview">
+      <div class="hero">
+        <div class="hcard feature">
+          <div class="hk"><span class="icon"><svg class="ic"><use href="#i-bolt"/></svg></span>Completion throughput</div>
+          <div class="hv"><span id="kTps">—</span><small>tok/s</small></div>
+          <div class="hd">measured between polls</div>
+          <canvas class="spark" id="sparkTps"></canvas>
+        </div>
+        <div class="hcard">
+          <div class="hk"><span class="icon amber"><svg class="ic"><use href="#i-layers"/></svg></span>Prefill throughput</div>
+          <div class="hv"><span id="kPrefillTps">—</span><small>tok/s</small></div>
+          <div class="hd">prompt processing, live</div>
+          <canvas class="spark" id="sparkPrefill"></canvas>
+        </div>
+        <div class="hcard">
+          <div class="hk"><span class="icon sky"><svg class="ic"><use href="#i-timer"/></svg></span>TTFT p50 / p95</div>
+          <div class="hv" id="kTtft" style="font-size:24px;padding-top:4px">—</div>
+          <div class="hd">first-token latency, last 512 req</div>
+          <canvas class="spark" id="sparkTtft"></canvas>
+        </div>
+        <div class="hcard">
+          <div class="hk"><span class="icon violet"><svg class="ic"><use href="#i-clock"/></svg></span>Latency p50 / p95</div>
+          <div class="hv" id="kLat" style="font-size:24px;padding-top:4px">—</div>
+          <div class="hd">end-to-end, last 512 req</div>
+          <canvas class="spark" id="sparkLat"></canvas>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="icon violet"><svg class="ic"><use href="#i-in"/></svg></span><div><div class="sk">Requests</div><div class="sv" id="kRequests">—</div><div class="sd" id="kRequestsD">started</div></div></div>
+        <div class="stat"><span class="icon teal"><svg class="ic"><use href="#i-check"/></svg></span><div><div class="sk">Completed</div><div class="sv" id="kCompleted">—</div><div class="sd" id="kCompletedD">finished ok</div></div></div>
+        <div class="stat"><span class="icon rose"><svg class="ic"><use href="#i-x"/></svg></span><div><div class="sk">Failed</div><div class="sv" id="kFailed">—</div><div class="sd" id="kFailedD">errors + aborts</div></div></div>
+        <div class="stat"><span class="icon sky"><svg class="ic"><use href="#i-act"/></svg></span><div><div class="sk">In flight</div><div class="sv" id="kActive">—</div><div class="sd">HTTP layer, now</div></div></div>
+        <div class="stat"><span class="icon amber"><svg class="ic"><use href="#i-layers"/></svg></span><div><div class="sk">Prefill</div><div class="sv" id="kPrefill">—</div><div class="sd">engine prompt phase</div></div></div>
+        <div class="stat"><span class="icon teal"><svg class="ic"><use href="#i-cpu"/></svg></span><div><div class="sk">Active</div><div class="sv" id="kEngineActive">—</div><div class="sd" id="kEngineActiveD">engine scheduler</div></div></div>
+        <div class="stat"><span class="icon violet"><svg class="ic"><use href="#i-chat"/></svg></span><div><div class="sk">Prompt tokens</div><div class="sv" id="kPromptTok">—</div><div class="sd" id="kPromptTokD">total processed</div></div></div>
+        <div class="stat"><span class="icon teal"><svg class="ic"><use href="#i-send"/></svg></span><div><div class="sk">Completion tokens</div><div class="sv" id="kCompTok">—</div><div class="sd" id="kCompTokD">total generated</div></div></div>
+        <div class="stat"><span class="icon sky"><svg class="ic"><use href="#i-db"/></svg></span><div><div class="sk">Cached tokens</div><div class="sv" id="kCachedTok">—</div><div class="sd" id="kCachedTokD">prefix-cache reuse</div></div></div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="block" id="performance">
+      <div class="sec-h"><h3>Performance</h3><span>throughput, latency and scheduler concurrency</span></div>
+      <div class="bento">
+        <div class="card s8">
+          <div class="card-h"><div><h4>Throughput</h4><p>Tokens per second between polls: completion and prompt (HTTP totals) plus engine prefill rate.</p></div></div>
+          <canvas class="chart" id="chartTps"></canvas>
+          <div class="legend" id="legchartTps"></div>
+        </div>
+        <div class="card s4">
+          <div class="card-h"><div><h4>Request outcomes</h4><p>All requests since server start.</p></div></div>
+          <div class="donutwrap"><canvas class="donut" id="donutReq"></canvas><div class="dlegend" id="legdonutReq"></div></div>
+        </div>
+        <div class="card s6">
+          <div class="card-h"><div><h4>Latency</h4><p>End-to-end duration and TTFT of the most recent requests, oldest → newest.</p></div></div>
+          <canvas class="chart" id="chartLat"></canvas>
+          <div class="legend" id="legchartLat"></div>
+        </div>
+        <div class="card s6">
+          <div class="card-h"><div><h4>Concurrency</h4><p>Requests in flight at the HTTP layer and in the engine scheduler.</p></div></div>
+          <canvas class="chart" id="chartConc"></canvas>
+          <div class="legend" id="legchartConc"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resources -->
+    <section class="block" id="resources">
+      <div class="sec-h"><h3>Resources</h3><span>host, GPU and KV-cache utilization</span></div>
+      <div class="bento">
+        <div class="card s8">
+          <div class="card-h"><div><h4>Utilization</h4><p>Host CPU / memory, GPU compute / memory (averaged across GPUs) and KV-cache occupancy.</p></div></div>
+          <canvas class="chart" id="chartUtil"></canvas>
+          <div class="legend" id="legchartUtil"></div>
+        </div>
+        <div class="card s4">
+          <div class="card-h"><div><h4>Host load</h4><p>CPU / memory on the engine host; GPU via <span class="mono">nvidia-smi</span>. KV cache is the engine's GPU block pool.</p></div></div>
+          <div class="loadgrid" id="loadGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tokens -->
+    <section class="block" id="tokens">
+      <div class="sec-h"><h3>Tokens</h3><span>prefix-cache effectiveness and per-request sizes</span></div>
+      <div class="bento">
+        <div class="card s5">
+          <div class="card-h"><div><h4>Token mix</h4><p>Prompt tokens split by prefix-cache hits, plus generated tokens.</p></div></div>
+          <div class="donutwrap"><canvas class="donut" id="donutTok"></canvas><div class="dlegend" id="legdonutTok"></div></div>
+        </div>
+        <div class="card s7">
+          <div class="card-h"><div><h4>Tokens per request</h4><p>Recent requests, oldest → newest.</p></div></div>
+          <canvas class="chart short" id="chartReqTok"></canvas>
+          <div class="legend" id="legchartReqTok"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playground + config -->
+    <section class="block" id="playground">
+      <div class="sec-h"><h3>Playground</h3><span>send a request and watch the metrics react</span></div>
+      <div class="bento">
+        <div class="card s8">
+          <div class="card-h"><div><h4>Chat completion</h4><p>Sends <span class="mono">POST /v1/chat/completions</span> to the engine above. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send.</p></div></div>
+          <div class="notice" id="pgNotice" hidden><svg class="ic"><use href="#i-warn"/></svg><span><b>Dummy mode.</b> This server is running the synthetic topology without trained weights, so generated text is a printable placeholder — one character per sampled token. Timing, TTFT, and token counts are real; the characters are not model output. For real text, restart with <code>--model-path &lt;checkpoint&gt; --load-format auto|cuda</code>.</span></div>
+          <div class="composer">
+            <textarea class="prompt" id="pgPrompt" placeholder="Ask the engine something…">Write a haiku about GPU inference.</textarea>
+            <div class="pg-row">
+              <label class="field" for="pgMax">Max tokens <input id="pgMax" type="number" min="1" max="131072" value="128"></label>
+              <label class="field" for="pgTemp">Temp <input id="pgTemp" type="number" min="0" max="2" step="0.1" value="0.7"></label>
+              <label class="toggle"><input type="checkbox" id="pgStream" checked><span class="switch"></span>Stream</label>
+              <div class="spacer"></div>
+              <button id="pgClear" class="ghost" type="button">Clear</button>
+              <button id="pgSend" type="button">Send request</button>
+            </div>
+          </div>
+          <div class="output" id="pgOutput"><span class="empty">Response will appear here.</span></div>
+          <div class="pg-meta" id="pgMeta"></div>
+        </div>
+        <div class="card s4" id="config">
+          <div class="card-h"><span class="icon violet"><svg class="ic"><use href="#i-gear"/></svg></span><div><h4>Engine configuration</h4><p>As reported by <span class="mono">GET /metrics</span>.</p></div></div>
+          <table class="cfg" id="cfgTable"><tbody><tr><td colspan="2" style="text-align:center;color:var(--faint)">waiting for first poll…</td></tr></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Requests -->
+    <section class="block" id="requests">
+      <div class="sec-h"><h3>Recent requests</h3><span>latest 50 completed / failed requests seen by the HTTP front end</span></div>
+      <div class="card" style="margin-bottom:22px">
+        <div class="tablewrap">
+          <table class="recent">
+            <thead><tr><th>Time</th><th>Request ID</th><th>Type</th><th>Status</th><th>Prompt tok</th><th>Completion tok</th><th>Cached</th><th>TTFT</th><th>Duration</th></tr></thead>
+            <tbody id="recentBody"></tbody>
+          </table>
+          <div class="empty-state" id="recentEmpty"><svg class="ic"><use href="#i-inbox"/></svg>No requests yet — send one from the Playground, or drive the engine with GenAI-Perf (<span class="mono">scripts/genai_perf_qwen4.py</span>).</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Endpoints: <code>GET /dashboard</code> <code>GET /metrics</code> <code>GET /health</code> <code>GET /v1/models</code> <code>POST /v1/chat/completions</code></span>
+      <span>Request counters are HTTP-layer; prefill/active/KV come from the engine scheduler; CPU/memory/GPU load is sampled on the engine host.</span>
+    </footer>
+  </main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtInt = n => (n == null || !isFinite(n)) ? "—" : Math.round(n).toLocaleString("en-US");
+const fmtMs = n => (n == null || !isFinite(n)) ? "—" : (n < 1000 ? Math.round(n) + " ms" : (n/1000).toFixed(2) + " s");
+const fmtRate = n => (n == null || !isFinite(n)) ? "—" : (n >= 100 ? Math.round(n).toLocaleString("en-US") : n.toFixed(1));
+function fmtUptime(s){ if(!isFinite(s)) return "—"; s=Math.floor(s); const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+  return d? d+"d "+h+"h" : h? h+"h "+m+"m" : m? m+"m "+x+"s" : x+"s"; }
+function fmtClock(unix){ if(!unix) return "—"; const d=new Date(unix*1000); return d.toLocaleTimeString("en-GB"); }
+
+/* ---------- theme ---------- */
+$("themeBtn").addEventListener("click", ()=>{
+  const next = document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try{ localStorage.setItem("dragha_engine-theme", next); }catch(e){}
+  drawCharts();
+});
+
+/* ---------- sidebar scroll-spy ---------- */
+const navLinks=[...document.querySelectorAll("#nav a")];
+if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{ if(en.isIntersecting){ navLinks.forEach(a=>a.classList.toggle("active", a.getAttribute("href")==="#"+en.target.id)); } });
+  },{rootMargin:"-30% 0px -60% 0px"});
+  document.querySelectorAll("section.block").forEach(s=>io.observe(s));
+}
+
+/* ---------- base URL ---------- */
+function defaultBase(){
+  if (location.protocol === "http:" || location.protocol === "https:") return location.origin;
+  return "http://127.0.0.1:8000"; // opened as file://
+}
+const savedBase = (()=>{ try{ return localStorage.getItem("dragha_engine-base"); }catch(e){ return null; } })();
+$("baseUrl").value = savedBase || defaultBase();
+function base(){ return $("baseUrl").value.trim().replace(/\/+$/,""); }
+$("baseUrl").addEventListener("change", ()=>{ try{ localStorage.setItem("dragha_engine-base", base()); }catch(e){} resetSeries(); poll(); });
+
+/* ---------- history series ---------- */
+const MAX_POINTS = 120;
+const series = { t:[], gen:[], prompt:[], prefill:[], http:[], active:[], decode:[], prefillReq:[], cpu:[], mem:[], gpu:[], gpuMem:[], kv:[] };
+let recentAsc = [], lastTotals = {};
+let prevTotals = null, prevPollAt = null;
+function resetSeries(){ for(const k in series) series[k].length=0; recentAsc=[]; lastTotals={}; prevTotals=null; prevPollAt=null; }
+function pushSample(o){ for(const k in o){ series[k].push(o[k]); if(series[k].length>MAX_POINTS) series[k].shift(); } }
+
+/* ---------- canvas charts (no dependencies) ---------- */
+const C = { violet:"#6d5efc", violetLight:"#b4acff", teal:"#14b8a6", amber:"#f59e0b", rose:"#f43f5e",
+            sky:"#0ea5e9", pink:"#ec4899", grid:"#eef0f6", axis:"#9aa0b8", text:"#111428", panel:"#ffffff", hover:"#cfd3e3" };
+function syncThemeColors(){
+  const cs=getComputedStyle(document.documentElement), v=n=>cs.getPropertyValue(n).trim();
+  C.grid=v("--grid"); C.axis=v("--axis"); C.text=v("--text"); C.panel=v("--panel"); C.hover=v("--hover-line");
+}
+const FONT = '"Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+const fmtCompact = n => (n == null || !isFinite(n)) ? "—" : new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(n);
+const fmtMsShort = n => (n == null || !isFinite(n)) ? "—" : (n < 1000 ? Math.round(n)+"ms" : (n/1000).toFixed(1)+"s");
+const fmtPctAxis = v => Math.round(v)+"%";
+function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")"; }
+function niceMax(v){ if(!(v>0)) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))), f=v/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+const hasData = vals => vals.some(v=>v!=null && isFinite(v));
+
+function setupCanvas(cv){
+  const dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(50, Math.floor(r.width)), h = Math.max(30, Math.floor(r.height));
+  if (cv.width !== w*dpr || cv.height !== h*dpr){ cv.width=w*dpr; cv.height=h*dpr; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+// smooth curve through points using midpoint quadratic segments
+function tracePath(ctx, s, move){
+  if(move) ctx.moveTo(s[0][0],s[0][1]); else ctx.lineTo(s[0][0],s[0][1]);
+  for(let i=1;i<s.length-1;i++){ const mx=(s[i][0]+s[i+1][0])/2, my=(s[i][1]+s[i+1][1])/2; ctx.quadraticCurveTo(s[i][0],s[i][1],mx,my); }
+  if(s.length>1) ctx.lineTo(s[s.length-1][0],s[s.length-1][1]);
+}
+
+function fmtAgo(ms){ const s=Math.round(ms/1000); return s<60 ? s+"s" : Math.floor(s/60)+"m"+(s%60 ? " "+(s%60)+"s" : ""); }
+const timeAxis = () => ({
+  labels: n => { const ts=series.t, last=ts[n-1]; return [0, Math.floor((n-1)/2), n-1].map(i=>[i, i===n-1 ? "now" : "-"+fmtAgo(last-ts[i])]); },
+  title: i => series.t[i] ? new Date(series.t[i]).toLocaleTimeString("en-GB") : "",
+});
+const reqAxis = () => ({
+  labels: n => [[0, fmtClock(recentAsc[0] && recentAsc[0].ts)], [n-1, fmtClock(recentAsc[n-1] && recentAsc[n-1].ts)]],
+  title: i => { const r=recentAsc[i]; return r ? fmtClock(r.ts)+" · "+String(r.id||"").slice(0,24)+" · "+r.status : ""; },
+});
+
+const CHART_DEFS = {
+  chartTps: () => ({ kind:"line", fmt:fmtRate, unit:" tok/s", x:timeAxis(), empty:"no samples yet — generate some tokens", lines:[
+    {label:"completion", values:series.gen, color:C.violet, fill:true},
+    {label:"prompt (HTTP)", values:series.prompt, color:C.teal},
+    {label:"prefill (engine)", values:series.prefill, color:C.amber},
+  ]}),
+  chartLat: () => ({ kind:"line", fmt:fmtMsShort, x:reqAxis(), empty:"no completed requests yet", lines:[
+    {label:"request latency", values:recentAsc.map(r=>r.duration_ms), color:C.violet, fill:true},
+    {label:"TTFT", values:recentAsc.map(r=>r.ttft_ms), color:C.sky},
+  ]}),
+  chartConc: () => ({ kind:"line", fmt:fmtInt, minMax:4, x:timeAxis(), empty:"waiting for samples…", lines:[
+    {label:"HTTP in flight", values:series.http, color:C.sky},
+    {label:"engine active", values:series.active, color:C.violet, fill:true},
+    {label:"decoding", values:series.decode, color:C.teal},
+    {label:"prefill", values:series.prefillReq, color:C.amber},
+  ]}),
+  chartUtil: () => ({ kind:"line", fmt:fmtPctAxis, max:100, x:timeAxis(), empty:"no host metrics reported", lines:[
+    {label:"CPU", values:series.cpu, color:C.sky},
+    {label:"memory", values:series.mem, color:C.pink},
+    {label:"GPU util", values:series.gpu, color:C.violet, fill:true},
+    {label:"GPU memory", values:series.gpuMem, color:C.teal},
+    {label:"KV cache", values:series.kv, color:C.amber},
+  ]}),
+  chartReqTok: () => ({ kind:"bar", fmt:fmtCompact, x:reqAxis(), empty:"no completed requests yet", lines:[
+    {label:"cached prompt", values:recentAsc.map(r=>r.cached_tokens||0), color:C.violetLight},
+    {label:"uncached prompt", values:recentAsc.map(r=>Math.max(0,(r.prompt_tokens||0)-(r.cached_tokens||0))), color:C.violet},
+    {label:"completion", values:recentAsc.map(r=>r.completion_tokens||0), color:C.teal},
+  ]}),
+};
+
+function drawSeries(id, spec, hoverIdx){
+  const cv=$(id); if(!cv) return;
+  const {ctx,w,h} = setupCanvas(cv);
+  ctx.clearRect(0,0,w,h);
+  ctx.font="11px "+FONT;
+  const fmt=spec.fmt, bar=spec.kind==="bar";
+  const n=Math.max(0, ...spec.lines.map(l=>l.values.length));
+  let peak=0;
+  for(let i=0;i<n;i++){
+    if(bar){ peak=Math.max(peak, spec.lines.reduce((a,l)=>a+(l.values[i]>0?l.values[i]:0),0)); }
+    else spec.lines.forEach(l=>{ const v=l.values[i]; if(v!=null && isFinite(v)) peak=Math.max(peak,v); });
+  }
+  const max = spec.max!=null ? spec.max : Math.max(spec.minMax||0, niceMax(peak*1.08));
+  const ticks=[0,1,2,3,4].map(g=>fmt(max*g/4));
+  const padL=Math.ceil(Math.max(...ticks.map(s=>ctx.measureText(s).width)))+14, padR=8, padT=10, padB=26;
+  const pw=w-padL-padR, ph=h-padT-padB;
+  const yAt=v=>padT+ph*(1-Math.min(v,max)/max);
+  const xAt=i=> bar ? padL+pw*(i+.5)/n : (n<=1 ? padL+pw : padL+pw*i/(n-1));
+  ctx.lineWidth=1; ctx.textAlign="right"; ctx.textBaseline="middle";
+  for(let g=0;g<=4;g++){
+    const y=Math.round(padT+ph*(1-g/4))+.5;
+    ctx.strokeStyle=C.grid; ctx.setLineDash(g===0 ? [] : [4,4]);
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke();
+    ctx.fillStyle=C.axis; ctx.fillText(ticks[g], padL-8, y);
+  }
+  ctx.setLineDash([]);
+  spec._g={padL,pw,n,bar};
+  const any = spec.lines.some(l=>hasData(l.values));
+  if(!any || !n){
+    ctx.fillStyle=C.axis; ctx.font="12.5px "+FONT; ctx.textAlign="center";
+    ctx.fillText(spec.empty, padL+pw/2, padT+ph/2);
+    return;
+  }
+  if(n>1){
+    ctx.textBaseline="top";
+    spec.x.labels(n).forEach(([i,s])=>{ ctx.textAlign = i===0 ? "left" : (i===n-1 ? "right" : "center"); ctx.fillStyle=C.axis; ctx.fillText(s, bar && i===0 ? padL : (bar && i===n-1 ? padL+pw : xAt(i)), h-padB+8); });
+  }
+  if(bar){
+    const bw=pw/n, barW=Math.max(2,Math.min(22,bw*.62)), rad=Math.min(5,barW/2);
+    for(let i=0;i<n;i++){
+      const cx=xAt(i), dim = hoverIdx!=null && hoverIdx!==i;
+      if(hoverIdx===i){ ctx.fillStyle=hexA(C.violet,.07); ctx.fillRect(cx-bw/2,padT,bw,ph); }
+      const segs=spec.lines.map(l=>({v:l.values[i], c:l.color})).filter(s=>s.v>0);
+      let acc=0;
+      segs.forEach((s,k)=>{
+        const y0=yAt(acc), y1=yAt(acc+s.v), top=k===segs.length-1;
+        ctx.fillStyle = dim ? hexA(s.c,.35) : s.c;
+        ctx.beginPath();
+        if(top && ctx.roundRect) ctx.roundRect(cx-barW/2, y1, barW, Math.max(1,y0-y1), [rad,rad,0,0]);
+        else ctx.rect(cx-barW/2, y1, barW, Math.max(1,y0-y1));
+        ctx.fill(); acc+=s.v;
+      });
+    }
+    return;
+  }
+  spec.lines.forEach(l=>{
+    const segs=[]; let seg=[];
+    l.values.forEach((v,i)=>{ if(v==null || !isFinite(v)){ if(seg.length) segs.push(seg); seg=[]; } else seg.push([xAt(i),yAt(v)]); });
+    if(seg.length) segs.push(seg);
+    segs.forEach(s=>{
+      if(l.fill && s.length>1){
+        const gr=ctx.createLinearGradient(0,padT,0,padT+ph);
+        gr.addColorStop(0,hexA(l.color,.28)); gr.addColorStop(1,hexA(l.color,0));
+        ctx.fillStyle=gr; ctx.beginPath(); ctx.moveTo(s[0][0],padT+ph);
+        tracePath(ctx,s,false); ctx.lineTo(s[s.length-1][0],padT+ph); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle=l.color; ctx.lineWidth=l.fill?2.4:1.8; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.beginPath();
+      tracePath(ctx,s,true); ctx.stroke();
+      if(s.length===1){ ctx.fillStyle=l.color; ctx.beginPath(); ctx.arc(s[0][0],s[0][1],3,0,Math.PI*2); ctx.fill(); }
+    });
+  });
+  if(hoverIdx!=null && hoverIdx<n){
+    const x=xAt(hoverIdx);
+    ctx.strokeStyle=C.hover; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+ph); ctx.stroke(); ctx.setLineDash([]);
+    spec.lines.forEach(l=>{ const v=l.values[hoverIdx]; if(v==null || !isFinite(v)) return;
+      ctx.fillStyle=C.panel; ctx.strokeStyle=l.color; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,yAt(v),4.5,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+  }
+}
+function lastVal(vals){ for(let i=vals.length-1;i>=0;i--){ const v=vals[i]; if(v!=null && isFinite(v)) return v; } return null; }
+function renderLegend(id, spec){
+  const el=$("leg"+id); if(!el) return;
+  const shown = spec.lines.some(l=>hasData(l.values)) ? spec.lines.filter(l=>hasData(l.values)) : spec.lines;
+  el.innerHTML = shown.map(l=>{ const v=lastVal(l.values);
+    return '<span><i style="background:'+l.color+'"></i>'+esc(l.label)+(v!=null ? " <b>"+esc(spec.fmt(v)+(spec.unit||""))+"</b>" : "")+"</span>"; }).join("");
+}
+
+/* hero-card sparklines */
+function drawSpark(id, values, color, onDark){
+  const cv=$(id); if(!cv) return;
+  const {ctx,w,h}=setupCanvas(cv); ctx.clearRect(0,0,w,h);
+  const vals=values.slice(-60), n=vals.length;
+  const finite=vals.filter(v=>v!=null && isFinite(v));
+  if(finite.length<2){
+    ctx.strokeStyle = onDark ? "rgba(255,255,255,.35)" : C.grid; ctx.setLineDash([4,4]); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(0,h-6); ctx.lineTo(w,h-6); ctx.stroke(); ctx.setLineDash([]); return;
+  }
+  const max=Math.max(...finite)*1.1||1, pad=4;
+  const pts=[]; vals.forEach((v,i)=>{ if(v!=null && isFinite(v)) pts.push([n<=1?w:i/(n-1)*w, pad+(h-2*pad)*(1-v/max)]); });
+  const gr=ctx.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0, onDark ? "rgba(255,255,255,.35)" : hexA(color,.25)); gr.addColorStop(1, onDark ? "rgba(255,255,255,0)" : hexA(color,0));
+  ctx.fillStyle=gr; ctx.beginPath(); ctx.moveTo(pts[0][0],h); tracePath(ctx,pts,false); ctx.lineTo(pts[pts.length-1][0],h); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = onDark ? "#fff" : color; ctx.lineWidth=2; ctx.lineJoin="round"; ctx.lineCap="round";
+  ctx.beginPath(); tracePath(ctx,pts,true); ctx.stroke();
+  const p=pts[pts.length-1]; ctx.fillStyle = onDark ? "#fff" : color; ctx.beginPath(); ctx.arc(Math.min(p[0],w-3),p[1],3,0,Math.PI*2); ctx.fill();
+}
+
+let hover=null; // {id, idx, cx, cy}
+const tip=$("tip");
+const charts={};
+function drawOne(id){
+  const spec=CHART_DEFS[id](); charts[id]=spec;
+  const idx = hover && hover.id===id ? hover.idx : null;
+  drawSeries(id, spec, idx); renderLegend(id, spec);
+  if(idx!=null) showTip(spec, idx, hover.cx, hover.cy);
+}
+function showTip(spec, idx, cx, cy){
+  const rows=spec.lines.filter(l=>l.values[idx]!=null && isFinite(l.values[idx])).map(l=>
+    '<div class="tr"><span><i style="background:'+l.color+'"></i>'+esc(l.label)+"</span><b>"+esc(spec.fmt(l.values[idx])+(spec.unit||""))+"</b></div>");
+  tip.innerHTML='<div class="tt">'+esc(spec.x.title(idx))+"</div>"+(rows.join("") || '<div class="tr"><span>no data</span></div>');
+  tip.style.display="block";
+  const tw=tip.offsetWidth, th=tip.offsetHeight;
+  let left=cx+14, top=cy-th-10;
+  if(left+tw>window.innerWidth-8) left=cx-tw-14;
+  if(top<8) top=cy+16;
+  tip.style.left=left+"px"; tip.style.top=top+"px";
+}
+Object.keys(CHART_DEFS).forEach(id=>{
+  const cv=$(id);
+  cv.addEventListener("mousemove", ev=>{
+    const spec=charts[id]; if(!spec || !spec._g || !spec._g.n) return;
+    const {padL,pw,n,bar}=spec._g, x=ev.clientX-cv.getBoundingClientRect().left;
+    let idx = bar ? Math.floor((x-padL)/pw*n) : (n<=1 ? 0 : Math.round((x-padL)/pw*(n-1)));
+    idx=Math.max(0,Math.min(n-1,idx));
+    hover={id, idx, cx:ev.clientX, cy:ev.clientY};
+    drawOne(id);
+  });
+  cv.addEventListener("mouseleave", ()=>{ hover=null; tip.style.display="none"; drawOne(id); });
+});
+
+function drawDonut(id, segs, center, sub){
+  const cv=$(id); if(!cv) return;
+  const {ctx,w,h}=setupCanvas(cv); ctx.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2, R=Math.min(w,h)/2-4, r=R*.74, mid=(R+r)/2, lw=R-r;
+  const total=segs.reduce((a,s)=>a+(s.value>0?s.value:0),0);
+  ctx.lineWidth=lw; ctx.lineCap="round";
+  ctx.strokeStyle=C.grid; ctx.beginPath(); ctx.arc(cx,cy,mid,0,Math.PI*2); ctx.stroke();
+  if(total){
+    const live=segs.filter(s=>s.value>0);
+    const gap = live.length>1 ? lw/mid*1.15 : 0;
+    let a=-Math.PI/2;
+    live.forEach(s=>{ const da=s.value/total*Math.PI*2;
+      const a0=a+gap/2, a1=a+da-gap/2;
+      ctx.strokeStyle=s.color; ctx.beginPath();
+      if(a1>a0) ctx.arc(cx,cy,mid,a0,a1); else ctx.arc(cx,cy,mid,a+da/2,a+da/2+0.0001);
+      ctx.stroke(); a+=da; });
+  }
+  ctx.lineCap="butt";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle=C.text; ctx.font="750 22px "+FONT; ctx.fillText(center,cx,cy-7);
+  ctx.fillStyle=C.axis; ctx.font="600 11px "+FONT; ctx.fillText(sub,cx,cy+14);
+  $("leg"+id).innerHTML = segs.map(s=>'<div><i style="background:'+s.color+'"></i><span>'+esc(s.label)+"</span><b>"+fmtInt(s.value)+"</b><em>"+
+    (total ? (Math.max(0,s.value)/total*100).toFixed(1)+"%" : "—")+"</em></div>").join("");
+}
+
+function drawCharts(){
+  syncThemeColors();
+  Object.keys(CHART_DEFS).forEach(drawOne);
+  drawSpark("sparkTps", series.gen, C.violet, true);
+  drawSpark("sparkPrefill", series.prefill, C.amber);
+  drawSpark("sparkTtft", recentAsc.map(r=>r.ttft_ms), C.sky);
+  drawSpark("sparkLat", recentAsc.map(r=>r.duration_ms), C.violet);
+  const t=lastTotals;
+  const completed=t.requests_completed||0, failed=t.requests_failed||0, inflight=t.active_requests||0;
+  drawDonut("donutReq", [
+    {label:"completed", value:completed, color:C.teal},
+    {label:"failed / aborted", value:failed, color:C.rose},
+    {label:"in flight", value:inflight, color:C.sky},
+  ], fmtCompact(completed+failed+inflight), "requests");
+  const prompt=t.prompt_tokens||0, cached=Math.min(prompt, t.cached_tokens||0), comp=t.completion_tokens||0;
+  drawDonut("donutTok", [
+    {label:"cached prompt", value:cached, color:C.violetLight},
+    {label:"uncached prompt", value:prompt-cached, color:C.violet},
+    {label:"completion", value:comp, color:C.teal},
+  ], fmtCompact(prompt+comp), "tokens");
+}
+window.addEventListener("resize", drawCharts);
+
+/* ---------- rendering ---------- */
+function setStatus(cls, text){
+  const pill=$("statusPill"); pill.className="pill "+cls; $("statusText").textContent=text;
+}
+function renderConfig(cfg){
+  if(!cfg){ return; }
+  const rows = [
+    ["Model", cfg.model], ["Served name", cfg.served_name],
+    ["Load format", cfg.load_format], ["Model path", cfg.model_path || "— (synthetic topology)"],
+    ["Layers", cfg.num_layers], ["Vocab size", cfg.vocab_size],
+    ["Max model len", fmtInt(cfg.max_model_len)], ["Max num seqs", fmtInt(cfg.max_num_seqs)],
+    ["GPU/KV blocks", fmtInt(cfg.num_gpu_blocks)], ["GPU memory util", cfg.gpu_memory_utilization],
+    ["Chunked prefill", cfg.chunked_prefill == null ? "auto" : String(cfg.chunked_prefill)],
+    ["Max batched tokens", cfg.max_num_batched_tokens == null ? "auto" : fmtInt(cfg.max_num_batched_tokens)],
+    ["Prefix cache", cfg.disable_prefix_cache ? "disabled" : "enabled"],
+    ["Default max tokens", fmtInt(cfg.default_max_tokens)],
+    ["Max reasoning tokens", fmtInt(cfg.max_reasoning_tokens)],
+    ["Max response tokens", fmtInt(cfg.max_response_tokens)],
+    ["Default reasoning", cfg.default_reasoning_effort],
+    ["Dashboard", cfg.dashboard_enabled === false ? "disabled" : "enabled"],
+  ];
+  $("cfgTable").querySelector("tbody").innerHTML =
+    rows.filter(([,v])=>v!==undefined && v!==null).map(([k,v])=>"<tr><td>"+esc(k)+"</td><td>"+esc(v)+"</td></tr>").join("");
+  if(cfg.served_name) $("modelLine").textContent = cfg.served_name + " · Qwen4-35B-A3B-FP8 · Rust + CUDA engine";
+}
+function badge(status){
+  const cls = status==="ok" ? "ok" : (status==="aborted" ? "aborted" : "err");
+  return '<span class="badge '+cls+'">'+esc(status)+"</span>";
+}
+function renderRecent(list){
+  const body=$("recentBody");
+  $("recentEmpty").style.display = list && list.length ? "none" : "block";
+  if(!list || !list.length){ body.innerHTML=""; return; }
+  body.innerHTML = list.map(r =>
+    "<tr><td>"+esc(fmtClock(r.ts))+"</td>"+
+    '<td class="id" title="'+esc(r.id)+'">'+esc(r.id)+"</td>"+
+    "<td>"+esc(r.chat ? "chat" : "completion")+(r.stream ? " · stream" : "")+"</td>"+
+    "<td>"+badge(r.status)+"</td>"+
+    "<td>"+fmtInt(r.prompt_tokens)+"</td><td>"+fmtInt(r.completion_tokens)+"</td><td>"+fmtInt(r.cached_tokens)+"</td>"+
+    "<td>"+fmtMs(r.ttft_ms)+"</td><td>"+fmtMs(r.duration_ms)+"</td></tr>"
+  ).join("");
+}
+/* ---------- host load ---------- */
+function fmtPct(v){ return (v==null || !isFinite(v)) ? "—" : v.toFixed(1)+"%"; }
+function fmtMib(v){
+  if(v==null || !isFinite(v)) return "—";
+  return v>=1024 ? (v/1024).toFixed(1)+" GiB" : Math.round(v)+" MiB";
+}
+function loadCard(label, value, detail, pct){
+  let bar="";
+  if(pct!=null && isFinite(pct)){
+    const p=Math.max(0,Math.min(100,pct));
+    const cls=p>=90?"err":(p>=75?"warn":"");
+    bar='<div class="loadbar"><i class="'+cls+'" style="width:'+p.toFixed(1)+'%"></i></div>';
+  }
+  return '<div class="loadcard"><div class="lk">'+esc(label)+'</div><div class="lv">'+esc(value)+"</div>"+
+         '<div class="ld">'+esc(detail)+"</div>"+bar+"</div>";
+}
+function renderLoad(m){
+  const s=m.system||{}, e=m.engine||{};
+  const cards=[];
+  if(s.cpu_pct!=null || s.load1!=null){
+    const detail = s.load1!=null
+      ? "load "+s.load1.toFixed(2)+" / "+(s.load5!=null?s.load5.toFixed(2):"—")+" / "+(s.load15!=null?s.load15.toFixed(2):"—")
+        +(s.cpu_count?" · "+s.cpu_count+" CPUs":"")
+      : (s.cpu_count?s.cpu_count+" CPUs":"");
+    cards.push(loadCard("CPU", fmtPct(s.cpu_pct), detail, s.cpu_pct));
+  }
+  if(s.mem_total_mib!=null){
+    const used=s.mem_used_mib;
+    const pct = used!=null ? used/s.mem_total_mib*100 : null;
+    cards.push(loadCard("Memory", fmtMib(used)+" / "+fmtMib(s.mem_total_mib),
+      pct!=null ? fmtPct(pct)+" used" : "", pct));
+  }
+  (s.gpus||[]).forEach((g,i)=>{
+    const detail=[];
+    if(g.temperature_c!=null) detail.push(Math.round(g.temperature_c)+" °C");
+    if(g.power_draw_w!=null) detail.push(Math.round(g.power_draw_w)+" W"+(g.power_limit_w!=null?" / "+Math.round(g.power_limit_w)+" W":""));
+    let memPct=null;
+    if(g.mem_used_mib!=null && g.mem_total_mib){
+      memPct=g.mem_used_mib/g.mem_total_mib*100;
+      detail.unshift(fmtMib(g.mem_used_mib)+" / "+fmtMib(g.mem_total_mib));
+    }
+    cards.push(loadCard("GPU "+(i+1)+(g.name?" · "+g.name:""), fmtPct(g.util_pct), detail.join(" · "),
+      memPct!=null?memPct:g.util_pct));
+  });
+  if(e.kv_total_blocks){
+    const pct=e.kv_used_blocks/e.kv_total_blocks*100;
+    cards.push(loadCard("KV cache", fmtPct(pct),
+      fmtInt(e.kv_used_blocks)+" / "+fmtInt(e.kv_total_blocks)+" blocks", pct));
+  }
+  $("loadGrid").innerHTML = cards.length ? cards.join("")
+    : '<div class="ld none">No host metrics — CPU/memory need Linux procfs; GPU needs nvidia-smi on PATH.</div>';
+}
+let lastConfig=null;
+function isDummyMode(){ return !!lastConfig && lastConfig.load_format==="dummy"; }
+function updatePgNotice(){
+  const dummy=isDummyMode();
+  const n=$("pgNotice"); if(n) n.hidden=!dummy;
+  $("pgOutput").classList.toggle("placeholder", dummy);
+}
+function render(m){
+  $("uptime").textContent = fmtUptime(m.uptime_s);
+  const t=m.totals||{};
+  $("kRequests").textContent = fmtInt(t.requests_started);
+  $("kCompleted").textContent = fmtInt(t.requests_completed);
+  $("kFailed").textContent = fmtInt(t.requests_failed);
+  $("kActive").textContent = fmtInt(t.active_requests);
+  const e=m.engine||{};
+  $("kPrefill").textContent = fmtInt(e.prefill_requests);
+  $("kEngineActive").textContent = fmtInt(e.active_requests);
+  $("kEngineActiveD").textContent = e.running_requests==null ? "engine scheduler"
+    : fmtInt(e.running_requests)+" decoding · "+fmtInt(e.prefill_requests)+" prefill";
+  renderLoad(m);
+  $("kPromptTok").textContent = fmtInt(t.prompt_tokens);
+  $("kCompTok").textContent = fmtInt(t.completion_tokens);
+  $("kCachedTok").textContent = fmtInt(t.cached_tokens);
+  const total = t.prompt_tokens + t.completion_tokens;
+  $("kCompTokD").textContent = fmtInt(total) + " total tokens";
+  const lat=m.latency||{};
+  $("kTtft").textContent = lat.ttft_p50_ms==null ? "—" : fmtMs(lat.ttft_p50_ms)+" / "+fmtMs(lat.ttft_p95_ms);
+  $("kLat").textContent  = lat.request_p50_ms==null ? "—" : fmtMs(lat.request_p50_ms)+" / "+fmtMs(lat.request_p95_ms);
+
+  /* rates between polls */
+  const now = Date.now();
+  const dt = prevPollAt ? (now-prevPollAt)/1000 : null;
+  let genRate=null, promptRate=null, prefillRate=null;
+  if(prevTotals && dt>0.05){
+    genRate = Math.max(0,(t.completion_tokens-prevTotals.completion_tokens))/dt;
+    promptRate = Math.max(0,(t.prompt_tokens-prevTotals.prompt_tokens))/dt;
+    /* Live prefill rate from the engine's cumulative prefilled-token counter
+       (only present on servers new enough to report it). */
+    if(e.prefilled_tokens!=null && prevTotals.prefilled_tokens!=null){
+      prefillRate = Math.max(0,(e.prefilled_tokens-prevTotals.prefilled_tokens))/dt;
+    }
+  }
+  $("kTps").textContent = genRate==null ? "—" : fmtRate(genRate);
+  $("kPrefillTps").textContent = prefillRate==null ? "—" : fmtRate(prefillRate);
+
+  /* skip near-duplicate samples from back-to-back manual refreshes */
+  if(dt==null || dt>0.05){
+    const s=m.system||{}, gpus=s.gpus||[];
+    const avg=a=>a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+    const num=v=>(v==null || !isFinite(v)) ? null : v;
+    pushSample({
+      t:now, gen:genRate, prompt:promptRate, prefill:prefillRate,
+      http:num(t.active_requests), active:num(e.active_requests), decode:num(e.running_requests), prefillReq:num(e.prefill_requests),
+      cpu:num(s.cpu_pct),
+      mem:(s.mem_total_mib && s.mem_used_mib!=null) ? s.mem_used_mib/s.mem_total_mib*100 : null,
+      gpu:avg(gpus.map(g=>g.util_pct).filter(v=>v!=null && isFinite(v))),
+      gpuMem:avg(gpus.filter(g=>g.mem_used_mib!=null && g.mem_total_mib).map(g=>g.mem_used_mib/g.mem_total_mib*100)),
+      kv:e.kv_total_blocks ? e.kv_used_blocks/e.kv_total_blocks*100 : null,
+    });
+  }
+  recentAsc = (m.recent||[]).slice().reverse();
+  lastTotals = t;
+
+  prevTotals={prompt_tokens:t.prompt_tokens||0, completion_tokens:t.completion_tokens||0,
+              prefilled_tokens:(e.prefilled_tokens==null?null:e.prefilled_tokens)};
+  prevPollAt=now;
+  lastConfig=m.config||lastConfig;
+  updatePgNotice();
+  renderConfig(m.config);
+  renderRecent(m.recent||[]);
+  drawCharts();
+}
+
+/* ---------- polling ---------- */
+let pollTimer=null, polling=false;
+async function poll(){
+  if(polling) return; polling=true;
+  try{
+    const res = await fetch(base()+"/metrics", {cache:"no-store"});
+    if(!res.ok) throw new Error("GET /metrics → HTTP "+res.status);
+    const m = await res.json();
+    $("errbar").classList.remove("show");
+    if(m.engine_ready) setStatus("ok","engine ready");
+    else setStatus("loading","engine loading");
+    render(m);
+    $("lastPoll").textContent = "last poll " + new Date().toLocaleTimeString("en-GB");
+  }catch(e){
+    setStatus("down","unreachable");
+    const bar=$("errbar"); bar.textContent="Cannot reach engine at "+base()+" — "+e.message+". Is genai_perf_server running?";
+    bar.classList.add("show");
+  }finally{ polling=false; }
+}
+function schedule(){
+  if(pollTimer){ clearInterval(pollTimer); pollTimer=null; }
+  const ms = parseInt($("pollSel").value,10)||1000;
+  if($("autoRefresh").checked){ pollTimer=setInterval(poll, ms); }
+}
+$("pollSel").addEventListener("change", schedule);
+$("autoRefresh").addEventListener("change", schedule);
+$("refreshNow").addEventListener("click", poll);
+
+/* ---------- playground ---------- */
+let pgBusy=false;
+function pgMeta(items){
+  $("pgMeta").innerHTML = items.map(([k,v])=>'<span class="tag">'+esc(k)+": <b>"+esc(v)+"</b></span>").join("");
+}
+async function sendPlayground(){
+  if(pgBusy) return;
+  const prompt = $("pgPrompt").value.trim();
+  if(!prompt){ $("pgPrompt").focus(); return; }
+  const maxTokens = Math.max(1, parseInt($("pgMax").value,10)||128);
+  const temp = parseFloat($("pgTemp").value);
+  const stream = $("pgStream").checked;
+  const out=$("pgOutput"), btn=$("pgSend");
+  pgBusy=true; btn.disabled=true; btn.textContent="Generating…";
+  out.textContent=""; pgMeta([]);
+  const t0=performance.now(); let ttft=null, text="", reasoning="", streamUsage=null, usage=null;
+  const body={ model: $("modelLine").dataset.model || undefined,
+    messages:[{role:"user", content:prompt}], max_tokens:maxTokens, stream };
+  if(isFinite(temp)) body.temperature=temp;
+  try{
+    const res = await fetch(base()+"/v1/chat/completions", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    if(!res.ok){
+      let msg="HTTP "+res.status;
+      try{ const j=await res.json(); msg += ": " + ((j.error&&j.error.message)||JSON.stringify(j)); }catch(_){}
+      throw new Error(msg);
+    }
+    if(stream && res.body){
+      const reader=res.body.getReader(); const dec=new TextDecoder(); let buf="";
+      out.innerHTML='<span class="cursor"></span>';
+      for(;;){
+        const {done,value}=await reader.read(); if(done) break;
+        buf += dec.decode(value,{stream:true});
+        let idx;
+        while((idx=buf.indexOf("\n\n"))>=0){
+          const frame=buf.slice(0,idx); buf=buf.slice(idx+2);
+          const line=frame.split("\n").find(l=>l.startsWith("data:"));
+          if(!line) continue;
+          const data=line.slice(5).trim();
+          if(data==="[DONE]") continue;
+          try{
+            const j=JSON.parse(data);
+            if(j.error) throw new Error(j.error.message||"stream error");
+            if(j.usage) streamUsage=j.usage;
+            const delta=j.choices&&j.choices[0]&&j.choices[0].delta||{};
+            const rpiece=delta.reasoning_content||"";
+            const piece=delta.content||"";
+            if((rpiece||piece) && ttft==null) ttft=performance.now()-t0;
+            reasoning+=rpiece;
+            text+=piece;
+            const combined = (reasoning ? "[Reasoning]\n"+reasoning+(text?"\n\n[Response]\n":"") : "") + text;
+            out.textContent=combined; out.insertAdjacentHTML("beforeend",'<span class="cursor"></span>');
+          }catch(err){ if(err instanceof SyntaxError){ continue; } throw err; }
+        }
+        if(ttft==null && (reasoning||text)) ttft=performance.now()-t0;
+      }
+      const finalCombined = (reasoning ? "[Reasoning]\n"+reasoning+(text?"\n\n[Response]\n":"") : "") + text;
+      out.textContent=finalCombined||"(empty response)";
+    }else{
+      const j=await res.json();
+      const msg=j.choices&&j.choices[0]&&j.choices[0].message||{};
+      reasoning=msg.reasoning_content||"";
+      text=msg.content||"";
+      if(ttft==null) ttft=performance.now()-t0;
+      const finalCombined = (reasoning ? "[Reasoning]\n"+reasoning+(text?"\n\n[Response]\n":"") : "") + text;
+      out.textContent=finalCombined||"(empty response)";
+      usage=j.usage;
+    }
+    const elapsed=performance.now()-t0;
+    const u = usage || streamUsage;
+    const items=[["duration", fmtMs(elapsed)],["TTFT", fmtMs(ttft)]];
+    if(u){ items.push(["prompt tokens", fmtInt(u.prompt_tokens)],["completion tokens", fmtInt(u.completion_tokens)]);
+      const ct=u.completion_tokens||0; if(ct&&elapsed>0) items.push(["tok/s", fmtRate(ct/(elapsed/1000))]); }
+    else if(text){ items.push(["chars", fmtInt(text.length)]); }
+    if(isDummyMode()) items.push(["mode", "dummy (placeholder text)"]);
+    pgMeta(items);
+  }catch(e){
+    out.textContent="Request failed: "+e.message;
+    pgMeta([["error", e.message.slice(0,80)]]);
+  }finally{
+    pgBusy=false; btn.disabled=false; btn.textContent="Send request";
+    poll(); // refresh metrics immediately after playground traffic
+  }
+}
+$("pgSend").addEventListener("click", sendPlayground);
+$("pgClear").addEventListener("click", ()=>{ $("pgOutput").innerHTML='<span class="empty">Response will appear here.</span>'; pgMeta([]); });
+$("pgPrompt").addEventListener("keydown", e=>{ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); sendPlayground(); } });
+
+/* learn served model name for playground payloads */
+fetch(base()+"/v1/models",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+  const id=j.data&&j.data[0]&&j.data[0].id;
+  if(id) $("modelLine").dataset.model=id;
+}).catch(()=>{});
+
+drawCharts();
+poll(); schedule();
+</script>
+</body>
+</html>

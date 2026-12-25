@@ -1,0 +1,45 @@
+﻿# Copyright 2026 Greg Sidebottom. Licensed under Apache-2.0.
+# Source: https://github.com/gsidebottom/logic/tree/master/matmul/fastmm/schemes
+# Scheme data only; upstream comments/attribution preserved below.
+# <2x2x2:7> L program, DPS's optimum in Q(sqrt 3), constants rounded to double (PLinOpt's 2x2x2_7_DPS-accurate); 4 blocks of A -> 7 left factors; direct sums written by sw_points.py
+t1:=i0*0.8660254037844386;
+t2:=i1*0.5;
+t3:=i2*0.5;
+t4:=i3*0.28867513459481287;
+t5:=t1+t2;
+t6:=t5+t3;
+t7:=t6+t4;
+t8:=i3*0.5773502691896257;
+t9:=i2-t8;
+t10:=i3*0.5773502691896257;
+t11:=i1+t10;
+t12:=i3*1.1547005383792515;
+t13:=-t12;
+t14:=i0*0.8660254037844386;
+t15:=i1*0.5;
+t16:=i2*0.5;
+t17:=i3*0.8660254037844386;
+t18:=t16-t14;
+t19:=t18-t15;
+t20:=t19-t17;
+t21:=i0*0.8660254037844386;
+t22:=i1*0.5;
+t23:=i2*0.5;
+t24:=i3*0.28867513459481287;
+t25:=t23+t24;
+t26:=t25-t21;
+t27:=t26-t22;
+t28:=i0*0.8660254037844386;
+t29:=i1*0.5;
+t30:=i2*0.5;
+t31:=i3*0.28867513459481287;
+t32:=t29+t30;
+t33:=t32-t28;
+t34:=t33-t31;
+o0:=t7;
+o1:=t9;
+o2:=t11;
+o3:=t13;
+o4:=t20;
+o5:=t27;
+o6:=t34;

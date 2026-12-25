@@ -1,0 +1,62 @@
+Dragha Benchmark & Evaluation License v1.0
+(Source-Available, Non-Commercial Evaluation License)
+
+Copyright (c) 2026 Dragha AI LLP. All rights reserved.
+
+1. SCOPE
+This license governs the Dragha Small Engine (`DraghaAI/small-engine`, the
+Qwen4-35B-A3B SM120 Rust + CUDA inference runtime) source code, build scripts,
+and compiled binaries distributed in this repository and its releases
+(collectively, the "Software").
+
+2. PERMITTED NON-COMMERCIAL USES (FREE)
+Subject to the terms of this License, Dragha AI LLP grants you a worldwide,
+royalty-free, non-exclusive, non-transferable license to:
+  (a) inspect, compile, and run the Software;
+  (b) reproduce, audit, and publish independent benchmark comparisons;
+  (c) modify the Software solely for personal research, academic study, or
+      internal non-production evaluation; and
+  (d) share benchmark results, configuration scripts, and non-commercial
+      evaluation findings publicly, provided you retain this license notice.
+
+3. COMMERCIAL USE RESTRICTIONS
+You may NOT, without first obtaining a separate Dragha Commercial License from
+Dragha AI LLP (contact: info@dragha.ai):
+  (a) deploy or operate the Software in production environments;
+  (b) offer hosted, managed, serverless, or API-accessible inference services
+      powered by the Software (whether paid or free to external users);
+  (c) integrate, bundle, or embed the Software into any commercial product,
+      SaaS offering, cloud platform, or hardware appliance; or
+  (d) redistribute modified or unmodified versions of the Software as a
+      competing inference runtime or commercial derivative.
+
+4. FLAGSHIP COMMERCIAL ENGINE
+The flagship multi-family, multi-GPU datacenter Dragha Engine (supporting
+NVIDIA B200/B300 SM100f/SM103a, DeepSeek-V4.1, Kimi-K3.1, Wide-EP NVLink 5,
+and enterprise SLA tooling) is proprietary software licensed exclusively under
+a Dragha Commercial License. Contact info@dragha.ai for commercial licensing,
+dedicated deployments, or OEM partnerships.
+
+5. THIRD-PARTY COMPONENTS
+Certain files in this repository incorporate or adapt third-party components
+under permissive open-source licenses (including Apache-2.0):
+  - `src/perf/fastmm/schemes/*.slp`: Copyright 2026 Greg Sidebottom, licensed
+    under the Apache License, Version 2.0 (see individual file headers).
+  - `src/model_executor/layers/rotary_embedding.rs`: Rotary embedding reference
+    adaptation attributed to HuggingFace Inc., Apache License, Version 2.0.
+Those files remain subject to their respective original license notices.
+
+6. NO WARRANTY & LIMITATION OF LIABILITY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL DRAGHA
+AI LLP OR THE COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+7. COMMERCIAL LICENSING INQUIRIES
+For production serving, hosted APIs, OEM/neocloud integration, or access to the
+flagship multi-GPU Dragha Engine:
+  Email:   info@dragha.ai
+  Website: https://dragha.ai/

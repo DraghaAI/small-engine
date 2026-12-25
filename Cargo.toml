@@ -1,0 +1,55 @@
+[package]
+name = "dragha-engine"
+version = "0.1.0"
+edition = "2021"
+authors = ["Dragha <releases@dragha.ai>"]
+license-file = "LICENSE"
+readme = "README.md"
+description = "Clean-room Rust + CUDA inference engine for Qwen4-35B-A3B-FP8"
+keywords = ["llm", "inference", "cuda", "qwen", "moe"]
+categories = ["science", "algorithms"]
+
+[lib]
+name = "dragha_engine"
+path = "src/lib.rs"
+
+[features]
+default = []
+cuda = []
+multi-gpu = ["dep:dragha-engine-multi-gpu", "dragha-engine-multi-gpu/cuda"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+unicode-general-category = "1"
+dragha-engine-multi-gpu = { path = "multi_gpu", optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+
+[profile.bench]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[[bench]]
+name = "kernels"
+harness = false
+
+[[bench]]
+name = "sampling_and_io"
+harness = false
+
+[[bench]]
+name = "engine_e2e"
+harness = false
+
+[[example]]
+name = "fastmm_calibrate"
+required-features = ["cuda"]

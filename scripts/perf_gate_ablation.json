@@ -1,0 +1,81 @@
+{
+  "threshold_pct": 3.0,
+  "health_timeout_s": 600,
+  "bench_timeout_s": 1800,
+  "stop_timeout_s": 30,
+  "server": {
+    "cmd": [
+      "/content/qwen4-engine/target/release/examples/genai_perf_server",
+      "--model", "Qwen4-35B-A3B-FP8",
+      "--model-path", "/content/models/Qwen4-35B-A3B-FP8",
+      "--load-format", "cuda",
+      "--host", "127.0.0.1",
+      "--port", "{port}",
+      "--max-model-len", "32768",
+      "--chunked-prefill",
+      "--max-num-batched-tokens", "8192",
+      "--gpu-memory-utilization", "0.90",
+      "--max-num-seqs", "16"
+    ],
+    "env": {},
+    "port": 8100,
+    "model": "Qwen4-35B-A3B-FP8"
+  },
+  "bench": {
+    "script": "scripts/bench_vs_strata.py",
+    "max_context": 32768,
+    "concurrency": "4",
+    "skip_16k": false
+  },
+  "cases": [
+    {"name": "baseline", "env": {}},
+    {
+      "name": "legacy-perf",
+      "env": {
+        "DRAGHAENGINE_PROFILE": "perf",
+        "DRAGHAENGINE_KV_CACHE_DTYPE": "fp8",
+        "DRAGHAENGINE_KV_ELASTIC_GROWTH": "0",
+        "DRAGHAENGINE_KV_ELASTIC_RECLAIM": "0",
+        "DRAGHAENGINE_QSA_TIERED_KV": "off"
+      }
+    },
+    {"name": "profile-perf", "env": {"DRAGHAENGINE_PROFILE": "perf"}},
+    {
+      "name": "profile-perf-elastic",
+      "env": {
+        "DRAGHAENGINE_PROFILE": "perf",
+        "DRAGHAENGINE_KV_ELASTIC_GROWTH": "1",
+        "DRAGHAENGINE_KV_ELASTIC_RECLAIM": "1"
+      }
+    },
+    {
+      "name": "fp4-kv",
+      "env": {
+        "DRAGHAENGINE_PROFILE": "perf",
+        "DRAGHAENGINE_KV_CACHE_DTYPE": "fp4",
+        "DRAGHAENGINE_INDEX_KEY_DTYPE": "int8"
+      }
+    },
+    {
+      "name": "qsa-tiered-kv",
+      "env": {
+        "DRAGHAENGINE_KV_CACHE_DTYPE": "fp4",
+        "DRAGHAENGINE_INDEX_KEY_DTYPE": "int8",
+        "DRAGHAENGINE_QSA_TIERED_KV": "disk",
+        "DRAGHAENGINE_QSA_HOT_KV_MB": "128",
+        "DRAGHAENGINE_KV_DISK_BUDGET_MB": "8192",
+        "DRAGHAENGINE_CUDA_GRAPH": "0"
+      }
+    },
+    {"name": "profile-low-vram", "env": {"DRAGHAENGINE_PROFILE": "low-vram"}},
+    {"name": "profile-multi-gpu", "env": {"DRAGHAENGINE_PROFILE": "multi-gpu"}},
+    {
+      "name": "ws3-prefill-knobs",
+      "env": {
+        "DRAGHAENGINE_PROFILE": "perf",
+        "DRAGHAENGINE_PREFILL_MOE_TILE": "128",
+        "DRAGHAENGINE_PREFILL_TC_OVERLAP": "1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "add_bos_token": false,
+  "add_eos_token": false,
+  "bos_token": "<|im_start|>",
+  "eos_token": "<|endoftext|>",
+  "pad_token": "<|endoftext|>",
+  "added_tokens_decoder": {
+    "265": {
+      "content": "<|endoftext|>",
+      "special": true
+    },
+    "266": {
+      "content": "<|im_start|>",
+      "special": true
+    },
+    "267": {
+      "content": "<|im_end|>",
+      "special": true
+    },
+    "268": {
+      "content": "<think>",
+      "special": true
+    },
+    "269": {
+      "content": "</think>",
+      "special": true
+    }
+  },
+  "tokenizer_class": "Qwen4Tokenizer"
+}
