@@ -10,7 +10,7 @@
 
 ## Wave 13b 4-Engine Benchmark Summary (RTX PRO 6000 Blackwell · 96 GB · `sm_120a`)
 
-All four engines evaluated on identical unmodified **`Qwen/Qwen4-35B-A3B-FP8`** weights (`57 GB`, 33 shards), CUDA `13.5`, SLO gates `TTFT p95 ≤ 2,000 ms`, `TPOT p95 ≤ 50 ms`, `error rate ≤ 1%`, quality gate `ΔNLL ≤ +0.001`. Full dataset in [`benchmarks/wave13b_data.json`](benchmarks/wave13b_data.json) and interactive charts at **[dragha.ai/dragha-engine/benchmarks](https://dragha.ai/dragha-engine/benchmarks/)**.
+**Verified live on AWS `g7e.12xlarge`** (NVIDIA RTX PRO 6000 Blackwell Server Edition, `96 GB`, `sm_120a`, CUDA `13.5`). All four engines evaluated on identical unmodified **`Qwen/Qwen4-35B-A3B-FP8`** weights (`57 GB`, 33 shards), CUDA `13.5`, SLO gates `TTFT p95 ≤ 2,000 ms`, `TPOT p95 ≤ 50 ms`, `error rate ≤ 1%`, quality gate `ΔNLL ≤ +0.001`. Full dataset in [`benchmarks/wave13b_data.json`](benchmarks/wave13b_data.json) and interactive charts at **[dragha.ai/dragha-engine/benchmarks](https://dragha.ai/dragha-engine/benchmarks/)**.
 
 ### 1. Uncached `1024/256` Capacity (`C=64` SLO PASS)
 
@@ -149,7 +149,7 @@ cargo test --release --features cuda --test qwen4_cuda_math -- --test-threads=1
 - [`docs/deployment-profiles.md`](docs/deployment-profiles.md) — `perf`, `low-vram`, and `multi-gpu` profiles & precision knobs
 - [`docs/genai-perf.md`](docs/genai-perf.md) — OpenAI HTTP/SSE flags and telemetry
 - [`docs/dashboard.md`](docs/dashboard.md) — Live `/dashboard` and `/metrics` endpoints
-- [`docs/perf-sm100.md`](docs/perf-sm100.md) — Blackwell `sm_120a` kernel architecture and CUDA graphs
+- [`docs/BENCHMARKS_AND_ARCHITECTURE.md`](docs/BENCHMARKS_AND_ARCHITECTURE.md) — Consolidated Wave 13b benchmarks, quality gates, and Blackwell `sm_120a` kernel architecture
 
 ---
 

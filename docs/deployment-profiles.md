@@ -327,7 +327,7 @@ The tiered plan (`plan_qsa_tiered_kv`) maps only the first `hot_blocks` rows of 
   tool JSON validity to `4/5 (80%)`. Excluded from every profile.
 - MoE NVFP4 conversion is lossy relative to the FP8 checkpoint; validate
   generation quality separately from PLE/storage equivalence
-  (`docs/perf-vram-offload.md`).
+  (`docs/BENCHMARKS_AND_ARCHITECTURE.md`).
 - **Sprint 35.0 harness (`scripts/quality_ab.py`): added.** Teacher-forced
   `prompt_logprobs` A/B on a fixed short corpus, plus needle and tool-JSON
   checks (next section). It replaces "qualitative only" as the promotion
